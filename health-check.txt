@@ -1,0 +1,12 @@
+PORT=63634 NODE_ENV=production
+> curl -i http://127.0.0.1:63634/health
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Content-Type: application/json; charset=utf-8
+Content-Length: 80
+ETag: W/"50-TWe7Rjh06RMott1c9Z42v8yF1E0"
+Date: Wed, 09 Dec 2026 21:40:09 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"status":"ok","service":"campushub-api","timestamp":"2026-12-09T21:40:09.751Z"}
