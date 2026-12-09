@@ -1,0 +1,722 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/projects": {
+      "post": {
+        "operationId": "createProject",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "description": "Дані нового проєкту",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProjectDto"
+              },
+              "example": {
+                "name": "StudyFlow",
+                "description": "Система керування навчальними проєктами",
+                "status": "active"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Проєкт створено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponseDto"
+                },
+                "example": {
+                  "id": 1,
+                  "name": "StudyFlow",
+                  "description": "Система керування навчальними проєктами",
+                  "status": "active",
+                  "createdAt": "2026-09-23T10:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некоректне тіло запиту або ідентифікатор",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "statusCode": 400,
+                      "errorCode": "VALIDATION_ERROR",
+                      "message": "name must be longer than or equal to 3 characters",
+                      "path": "/api/projects",
+                      "timestamp": "2026-09-23T10:00:00.000Z",
+                      "traceId": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                  },
+                  "BAD_REQUEST": {
+                    "value": {
+                      "statusCode": 400,
+                      "errorCode": "BAD_REQUEST",
+                      "message": "Unexpected end of JSON input",
+                      "path": "/api/projects",
+                      "timestamp": "2026-09-23T10:00:00.000Z",
+                      "traceId": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфлікт назви",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "PROJECT_NAME_CONFLICT": {
+                    "value": {
+                      "statusCode": 409,
+                      "errorCode": "PROJECT_NAME_CONFLICT",
+                      "message": "A project with this name already exists",
+                      "path": "/api/projects",
+                      "timestamp": "2026-09-23T10:00:00.000Z",
+                      "traceId": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Внутрішня помилка сервера",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "value": {
+                      "statusCode": 500,
+                      "errorCode": "INTERNAL_SERVER_ERROR",
+                      "message": "Internal server error",
+                      "path": "/api/projects",
+                      "timestamp": "2026-09-23T10:00:00.000Z",
+                      "traceId": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Створити проєкт",
+        "tags": [
+          "Projects"
+        ]
+      },
+      "get": {
+        "operationId": "listProjects",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Список проєктів",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectResponseDto"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "name": "StudyFlow",
+                    "description": "Система керування навчальними проєктами",
+                    "status": "active",
+                    "createdAt": "2026-09-23T10:00:00.000Z"
+                  }
+                ]
+              }
+            }
+          },
+          "400": {
+            "description": "Некоректне тіло запиту або ідентифікатор",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "BAD_REQUEST": {
+                    "value": {
+                      "statusCode": 400,
+                      "errorCode": "BAD_REQUEST",
+                      "message": "Unexpected end of JSON input",
+                      "path": "/api/projects",
+                      "timestamp": "2026-09-23T10:00:00.000Z",
+                      "traceId": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Внутрішня помилка сервера",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "value": {
+                      "statusCode": 500,
+                      "errorCode": "INTERNAL_SERVER_ERROR",
+                      "message": "Internal server error",
+                      "path": "/api/projects",
+                      "timestamp": "2026-09-23T10:00:00.000Z",
+                      "traceId": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Отримати список проєктів",
+        "tags": [
+          "Projects"
+        ]
+      }
+    },
+    "/api/projects/{id}": {
+      "get": {
+        "operationId": "getProject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "description": "Ідентифікатор проєкту",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Дані проєкту",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponseDto"
+                },
+                "example": {
+                  "id": 1,
+                  "name": "StudyFlow",
+                  "description": "Система керування навчальними проєктами",
+                  "status": "active",
+                  "createdAt": "2026-09-23T10:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некоректне тіло запиту або ідентифікатор",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "INVALID_PROJECT_ID": {
+                    "value": {
+                      "statusCode": 400,
+                      "errorCode": "INVALID_PROJECT_ID",
+                      "message": "Project id must be a positive integer",
+                      "path": "/api/projects/abc",
+                      "timestamp": "2026-09-23T10:00:00.000Z",
+                      "traceId": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Проєкт не знайдено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "PROJECT_NOT_FOUND": {
+                    "value": {
+                      "statusCode": 404,
+                      "errorCode": "PROJECT_NOT_FOUND",
+                      "message": "Project with id 10 was not found",
+                      "path": "/api/projects/10",
+                      "timestamp": "2026-09-23T10:00:00.000Z",
+                      "traceId": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Внутрішня помилка сервера",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "value": {
+                      "statusCode": 500,
+                      "errorCode": "INTERNAL_SERVER_ERROR",
+                      "message": "Internal server error",
+                      "path": "/api/projects/1",
+                      "timestamp": "2026-09-23T10:00:00.000Z",
+                      "traceId": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Отримати проєкт за ідентифікатором",
+        "tags": [
+          "Projects"
+        ]
+      },
+      "patch": {
+        "operationId": "updateProject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "description": "Ідентифікатор проєкту",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Поля для оновлення",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProjectDto"
+              },
+              "example": {
+                "status": "completed"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Проєкт оновлено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectResponseDto"
+                },
+                "example": {
+                  "id": 1,
+                  "name": "StudyFlow",
+                  "description": "Система керування навчальними проєктами",
+                  "status": "completed",
+                  "createdAt": "2026-09-23T10:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Некоректне тіло запиту або ідентифікатор",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "statusCode": 400,
+                      "errorCode": "VALIDATION_ERROR",
+                      "message": "name must be longer than or equal to 3 characters",
+                      "path": "/api/projects/1",
+                      "timestamp": "2026-09-23T10:00:00.000Z",
+                      "traceId": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                  },
+                  "BAD_REQUEST": {
+                    "value": {
+                      "statusCode": 400,
+                      "errorCode": "BAD_REQUEST",
+                      "message": "Unexpected end of JSON input",
+                      "path": "/api/projects/1",
+                      "timestamp": "2026-09-23T10:00:00.000Z",
+                      "traceId": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                  },
+                  "INVALID_PROJECT_ID": {
+                    "value": {
+                      "statusCode": 400,
+                      "errorCode": "INVALID_PROJECT_ID",
+                      "message": "Project id must be a positive integer",
+                      "path": "/api/projects/abc",
+                      "timestamp": "2026-09-23T10:00:00.000Z",
+                      "traceId": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Проєкт не знайдено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "PROJECT_NOT_FOUND": {
+                    "value": {
+                      "statusCode": 404,
+                      "errorCode": "PROJECT_NOT_FOUND",
+                      "message": "Project with id 10 was not found",
+                      "path": "/api/projects/10",
+                      "timestamp": "2026-09-23T10:00:00.000Z",
+                      "traceId": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфлікт назви",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "PROJECT_NAME_CONFLICT": {
+                    "value": {
+                      "statusCode": 409,
+                      "errorCode": "PROJECT_NAME_CONFLICT",
+                      "message": "A project with this name already exists",
+                      "path": "/api/projects/1",
+                      "timestamp": "2026-09-23T10:00:00.000Z",
+                      "traceId": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Внутрішня помилка сервера",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "value": {
+                      "statusCode": 500,
+                      "errorCode": "INTERNAL_SERVER_ERROR",
+                      "message": "Internal server error",
+                      "path": "/api/projects/1",
+                      "timestamp": "2026-09-23T10:00:00.000Z",
+                      "traceId": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Частково оновити проєкт",
+        "tags": [
+          "Projects"
+        ]
+      },
+      "delete": {
+        "operationId": "deleteProject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "description": "Ідентифікатор проєкту",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Проєкт видалено. Тіло відповіді відсутнє."
+          },
+          "400": {
+            "description": "Некоректне тіло запиту або ідентифікатор",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "INVALID_PROJECT_ID": {
+                    "value": {
+                      "statusCode": 400,
+                      "errorCode": "INVALID_PROJECT_ID",
+                      "message": "Project id must be a positive integer",
+                      "path": "/api/projects/abc",
+                      "timestamp": "2026-09-23T10:00:00.000Z",
+                      "traceId": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Проєкт не знайдено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "PROJECT_NOT_FOUND": {
+                    "value": {
+                      "statusCode": 404,
+                      "errorCode": "PROJECT_NOT_FOUND",
+                      "message": "Project with id 10 was not found",
+                      "path": "/api/projects/10",
+                      "timestamp": "2026-09-23T10:00:00.000Z",
+                      "traceId": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Внутрішня помилка сервера",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "value": {
+                      "statusCode": 500,
+                      "errorCode": "INTERNAL_SERVER_ERROR",
+                      "message": "Internal server error",
+                      "path": "/api/projects/1",
+                      "timestamp": "2026-09-23T10:00:00.000Z",
+                      "traceId": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Видалити проєкт",
+        "tags": [
+          "Projects"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "StudyFlow Projects API",
+    "description": "CRUD навчальних проєктів. Маршрути Projects публічні. Схему Bearer зарезервовано для захищених маршрутів.",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "Projects",
+      "description": "Операції з навчальними проєктами"
+    }
+  ],
+  "servers": [
+    {
+      "url": "/",
+      "description": "Поточний сервер"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Маршрути Projects доступні без токена."
+      }
+    },
+    "schemas": {
+      "CreateProjectDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 100,
+            "description": "Пробіли з країв обрізаються перед перевіркою."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "default": ""
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "active",
+              "completed"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "UpdateProjectDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 100,
+            "description": "Пробіли з країв обрізаються перед перевіркою."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "active",
+              "completed"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "ProjectResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "active",
+              "completed"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "status",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "ApiError": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "statusCode",
+          "errorCode",
+          "message",
+          "path",
+          "timestamp",
+          "traceId"
+        ],
+        "properties": {
+          "statusCode": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "traceId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    }
+  },
+  "security": []
+}

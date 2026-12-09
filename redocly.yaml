@@ -1,0 +1,7 @@
+extends:
+  - recommended
+rules:
+  # The repository owner has not declared a license.
+  info-license: off
+  # The assignment requires a bearer scheme. All implemented operations are public.
+  no-unused-components: off
