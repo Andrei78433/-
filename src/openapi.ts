@@ -1,13 +1,15 @@
 import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, OpenAPIObject, SwaggerModule, getSchemaPath } from '@nestjs/swagger';
-import { CreateProjectDto, ProjectResponseDto, UpdateProjectDto } from './projects/project.dto';
+import { CreateProjectDto, ProjectPageDto, ProjectResponseDto, UpdateProjectDto } from './projects/project.dto';
 
 const createExample = {
   name: 'StudyFlow',
   description: 'Система керування навчальними проєктами',
   status: 'active',
+  ownerId: 1,
 };
-const projectExample = { id: 1, ...createExample, createdAt: '2026-09-23T10:00:00.000Z' };
+const { ownerId: _ownerId, ...projectFields } = createExample;
+const projectExample = { id: 1, ...projectFields, createdAt: '2026-09-23T10:00:00.000Z' };
 
 function json(description: string, schema: object, example: unknown) {
   return { description, content: { 'application/json': { schema, example } } };
@@ -18,6 +20,7 @@ const errorExamples = {
   VALIDATION_ERROR: [400, 'Помилка валідації', 'name must be longer than or equal to 3 characters'],
   INVALID_PROJECT_ID: [400, 'Некоректний ідентифікатор', 'Project id must be a positive integer'],
   PROJECT_NOT_FOUND: [404, 'Проєкт не знайдено', 'Project with id 10 was not found'],
+  PROJECT_OWNER_NOT_FOUND: [404, 'Користувача не знайдено', 'User with id 10 was not found'],
   PROJECT_NAME_CONFLICT: [409, 'Конфлікт назви', 'A project with this name already exists'],
   INTERNAL_SERVER_ERROR: [500, 'Внутрішня помилка сервера', 'Internal server error'],
 } as const;
@@ -60,7 +63,7 @@ export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
     .addSecurity('bearer', { type: 'http', scheme: 'bearer', description: 'Маршрути Projects доступні без токена.' })
     .build();
   const document = SwaggerModule.createDocument(app, config, {
-    extraModels: [CreateProjectDto, UpdateProjectDto, ProjectResponseDto],
+    extraModels: [CreateProjectDto, UpdateProjectDto, ProjectResponseDto, ProjectPageDto],
   });
   document.security = [];
 
@@ -68,6 +71,8 @@ export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
   Object.assign(schemas.CreateProjectDto, { additionalProperties: false });
   Object.assign(schemas.UpdateProjectDto, { additionalProperties: false, minProperties: 1 });
   Object.assign(schemas.ProjectResponseDto, { additionalProperties: false });
+  Object.assign(schemas.ProjectPageDto, { additionalProperties: false });
+  Object.assign(schemas.ProjectPageMetaDto, { additionalProperties: false });
   schemas.ApiError = {
     type: 'object',
     additionalProperties: false,
@@ -100,12 +105,14 @@ export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
   };
 
   list!.responses = {
-    200: json('Список проєктів', { type: 'array', items: item }, [projectExample]),
-    ...errorResponses(listPath, ['BAD_REQUEST', 'INTERNAL_SERVER_ERROR']),
+    200: json('Сторінка проєктів', { $ref: getSchemaPath(ProjectPageDto) }, {
+      data: [projectExample], meta: { page: 1, size: 10, total: 1, totalPages: 1 },
+    }),
+    ...errorResponses(listPath, [...invalidBody, 'INTERNAL_SERVER_ERROR']),
   };
   create!.responses = {
     201: json('Проєкт створено', item, projectExample),
-    ...errorResponses(listPath, [...invalidBody, 'PROJECT_NAME_CONFLICT', 'INTERNAL_SERVER_ERROR']),
+    ...errorResponses(listPath, [...invalidBody, 'PROJECT_OWNER_NOT_FOUND', 'PROJECT_NAME_CONFLICT', 'INTERNAL_SERVER_ERROR']),
   };
   getOne!.responses = {
     200: json('Дані проєкту', item, projectExample),

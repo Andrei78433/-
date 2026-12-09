@@ -1,7 +1,7 @@
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { Prisma, Project as ProjectRecord } from '../generated/prisma/client';
 import { createPrismaClient } from '../prisma/database';
-import { DuplicateProjectNameError, Project, ProjectFields, ProjectsRepository } from './projects.repository';
+import { DuplicateProjectNameError, Project, ProjectFields, ProjectListQuery, ProjectOwnerNotFoundError, ProjectPage, ProjectsRepository } from './projects.repository';
 
 @Injectable()
 export class PrismaProjectRepository implements ProjectsRepository, OnModuleInit, OnModuleDestroy {
@@ -19,20 +19,46 @@ export class PrismaProjectRepository implements ProjectsRepository, OnModuleInit
     await this.client?.$disconnect();
   }
 
-  async create(project: Omit<Project, 'id'>): Promise<Project> {
+  async create(project: Omit<Project, 'id'>, ownerId: number): Promise<Project> {
     try {
-      const record = await this.db.project.create({
-        data: { ...project, createdAt: new Date(project.createdAt) },
+      return await this.db.$transaction(async (tx) => {
+        const record = await tx.project.create({
+          data: { ...project, createdAt: new Date(project.createdAt) },
+        });
+        await tx.membership.create({
+          data: { projectId: record.id, userId: ownerId, role: 'owner' },
+        });
+        return this.toProject(record);
       });
-      return this.toProject(record);
     } catch (error) {
+      // The user is the only external foreign key in this transaction.
+      if (this.hasCode(error, 'P2003')) throw new ProjectOwnerNotFoundError();
       this.rethrowWriteError(error);
     }
   }
 
-  async findAll(): Promise<Project[]> {
-    const records = await this.db.project.findMany({ orderBy: { id: 'asc' } });
-    return records.map((record) => this.toProject(record));
+  async findAll({ page = 1, size = 10, status, q, sort = 'id', order = 'asc' }: ProjectListQuery): Promise<ProjectPage> {
+    const where: Prisma.ProjectWhereInput = {};
+    if (status !== undefined) where.status = status;
+    if (q !== undefined) {
+      const literal = q.replace(/[\\%_]/g, '\\$&');
+      where.name = { contains: literal, mode: 'insensitive' };
+    }
+
+    const skip = (page - 1) * size;
+    const orderBy: Prisma.ProjectOrderByWithRelationInput[] = [{ [sort]: order }];
+    if (sort !== 'id') orderBy.push({ id: order });
+
+    return this.db.$transaction(async (tx) => {
+      const total = await tx.project.count({ where });
+      const records = skip < total
+        ? await tx.project.findMany({ where, orderBy, skip, take: size })
+        : [];
+      return {
+        data: records.map((record) => this.toProject(record)),
+        meta: { page, size, total, totalPages: Math.ceil(total / size) },
+      };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
   }
 
   async findOne(id: number): Promise<Project | undefined> {

@@ -1,6 +1,6 @@
-import { Body, ClassSerializerInterceptor, Controller, Delete, Get, HttpCode, Param, Patch, Post, SerializeOptions, UseInterceptors } from '@nestjs/common';
+import { Body, ClassSerializerInterceptor, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, SerializeOptions, UseInterceptors } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { CreateProjectDto, ProjectResponseDto, UpdateProjectDto } from './project.dto';
+import { CreateProjectDto, ListProjectsQueryDto, ProjectPageDto, ProjectResponseDto, UpdateProjectDto } from './project.dto';
 import { ProjectIdPipe } from './project-id.pipe';
 import { ProjectsService } from './projects.service';
 
@@ -19,8 +19,9 @@ export class ProjectsController {
 
   @Get()
   @ApiOperation({ operationId: 'listProjects', summary: 'Отримати список проєктів' })
-  findAll(): Promise<ProjectResponseDto[]> {
-    return this.projects.findAll();
+  @SerializeOptions({ type: ProjectPageDto, excludeExtraneousValues: true })
+  findAll(@Query() query: ListProjectsQueryDto): Promise<ProjectPageDto> {
+    return this.projects.findAll(query);
   }
 
   @Get(':id')

@@ -16,7 +16,8 @@
               "example": {
                 "name": "StudyFlow",
                 "description": "Система керування навчальними проєктами",
-                "status": "active"
+                "status": "active",
+                "ownerId": 1
               }
             }
           }
@@ -62,6 +63,28 @@
                       "statusCode": 400,
                       "errorCode": "BAD_REQUEST",
                       "message": "Unexpected end of JSON input",
+                      "path": "/api/projects",
+                      "timestamp": "2026-09-23T10:00:00.000Z",
+                      "traceId": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Користувача не знайдено",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "PROJECT_OWNER_NOT_FOUND": {
+                    "value": {
+                      "statusCode": 404,
+                      "errorCode": "PROJECT_OWNER_NOT_FOUND",
+                      "message": "User with id 10 was not found",
                       "path": "/api/projects",
                       "timestamp": "2026-09-23T10:00:00.000Z",
                       "traceId": "550e8400-e29b-41d4-a716-446655440000"
@@ -123,27 +146,106 @@
       },
       "get": {
         "operationId": "listProjects",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 2147483647,
+              "default": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "active",
+                "completed"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Фрагмент назви без урахування регістру.",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "id",
+              "type": "string",
+              "enum": [
+                "id",
+                "name",
+                "createdAt"
+              ]
+            }
+          },
+          {
+            "name": "order",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "asc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Список проєктів",
+            "description": "Сторінка проєктів",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ProjectResponseDto"
-                  }
+                  "$ref": "#/components/schemas/ProjectPageDto"
                 },
-                "example": [
-                  {
-                    "id": 1,
-                    "name": "StudyFlow",
-                    "description": "Система керування навчальними проєктами",
-                    "status": "active",
-                    "createdAt": "2026-09-23T10:00:00.000Z"
+                "example": {
+                  "data": [
+                    {
+                      "id": 1,
+                      "name": "StudyFlow",
+                      "description": "Система керування навчальними проєктами",
+                      "status": "active",
+                      "createdAt": "2026-09-23T10:00:00.000Z"
+                    }
+                  ],
+                  "meta": {
+                    "page": 1,
+                    "size": 10,
+                    "total": 1,
+                    "totalPages": 1
                   }
-                ]
+                }
               }
             }
           },
@@ -155,6 +257,16 @@
                   "$ref": "#/components/schemas/ApiError"
                 },
                 "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "statusCode": 400,
+                      "errorCode": "VALIDATION_ERROR",
+                      "message": "name must be longer than or equal to 3 characters",
+                      "path": "/api/projects",
+                      "timestamp": "2026-09-23T10:00:00.000Z",
+                      "traceId": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                  },
                   "BAD_REQUEST": {
                     "value": {
                       "statusCode": 400,
@@ -591,6 +703,12 @@
       "CreateProjectDto": {
         "type": "object",
         "properties": {
+          "ownerId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "ID наявного користувача, який стане власником проєкту."
+          },
           "name": {
             "type": "string",
             "minLength": 3,
@@ -612,6 +730,7 @@
           }
         },
         "required": [
+          "ownerId",
           "name",
           "status"
         ],
@@ -677,6 +796,54 @@
           "description",
           "status",
           "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "ProjectPageMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "page",
+          "size",
+          "total",
+          "totalPages"
+        ],
+        "additionalProperties": false
+      },
+      "ProjectPageDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectResponseDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ProjectPageMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
         ],
         "additionalProperties": false
       },

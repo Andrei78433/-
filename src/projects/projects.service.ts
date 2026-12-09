@@ -1,21 +1,27 @@
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateProjectDto, UpdateProjectDto } from './project.dto';
-import { DuplicateProjectNameError, PROJECTS_REPOSITORY, ProjectFields, ProjectsRepository } from './projects.repository';
+import { DuplicateProjectNameError, PROJECTS_REPOSITORY, ProjectFields, ProjectListQuery, ProjectOwnerNotFoundError, ProjectsRepository } from './projects.repository';
 
 @Injectable()
 export class ProjectsService {
   constructor(@Inject(PROJECTS_REPOSITORY) private readonly repository: ProjectsRepository) {}
 
-  async create({ name, description = '', status }: CreateProjectDto) {
+  async create({ name, description = '', status, ownerId }: CreateProjectDto) {
     try {
-      return await this.repository.create({ name, description, status, createdAt: new Date().toISOString() });
+      return await this.repository.create({ name, description, status, createdAt: new Date().toISOString() }, ownerId);
     } catch (error) {
+      if (error instanceof ProjectOwnerNotFoundError) {
+        throw new NotFoundException({
+          errorCode: 'PROJECT_OWNER_NOT_FOUND',
+          message: `User with id ${ownerId} was not found`,
+        });
+      }
       this.rethrowWriteError(error);
     }
   }
 
-  findAll() {
-    return this.repository.findAll();
+  findAll(query: ProjectListQuery) {
+    return this.repository.findAll(query);
   }
 
   async findOne(id: number) {
